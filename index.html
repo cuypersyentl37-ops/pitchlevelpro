@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PitchLevel Pro ⚽</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #08111e; color: #f1f5f9; min-height: 100vh; }
+    .navbar { background: #0f1d32; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #d4af37; }
+    .logo { font-size: 1.5rem; font-weight: 800; color: #d4af37; letter-spacing: 0.5px; }
+    .logo span { color: #38bdf8; }
+    .subtitle { color: #94a3b8; font-size: 0.9rem; }
+    .container { max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    .setup-card, .workout-card, .finish-card { background: #0f1d32; border-radius: 16px; padding: 2rem; box-shadow: 0 12px 30px rgba(0,0,0,0.5); border: 1px solid #1e3a5f; }
+    h2 { margin-bottom: 1.5rem; font-size: 1.4rem; color: #f8fafc; }
+    .form-group { margin-bottom: 1.5rem; }
+    .form-group > label { display: block; margin-bottom: 0.6rem; font-weight: 600; color: #cbd5e1; }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.7rem; }
+    .mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+    .option-btn, .team-btn { background: #08111e; color: #cbd5e1; border: 2px solid #1e3a5f; padding: 0.75rem; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.2s; font-size: 0.9rem; }
+    .option-btn:hover, .team-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+    .option-btn.active, .team-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .friends-box { margin-top: 1rem; background: #08111e; padding: 1rem; border-radius: 10px; border: 1px solid #1e3a5f; }
+    .friends-box input { width: 100%; margin-top: 0.5rem; padding: 0.6rem; border-radius: 8px; border: 1px solid #38bdf8; background: #0f1d32; color: #fff; font-size: 1rem; }
+    .btn-primary { width: 100%; background: linear-gradient(135deg, #d4af37, #aa7c11); color: #08111e; border: none; padding: 0.95rem 1.5rem; border-radius: 10px; font-size: 1rem; font-weight: 800; cursor: pointer; transition: transform 0.15s, opacity 0.2s; }
+    .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-outline { background: transparent; color: #38bdf8; border: 1px solid #38bdf8; padding: 0.85rem 1.2rem; border-radius: 10px; cursor: pointer; font-weight: 600; }
+    .btn-outline:hover { background: rgba(56, 189, 248, 0.1); color: #fff; }
+    .btn-reroll { margin-top: 1.2rem; background: #08111e; color: #38bdf8; border: 1px solid #38bdf8; padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn-reroll:hover { background: rgba(56, 189, 248, 0.2); }
+    .hidden { display: none !important; }
+    .workout-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .badge { background: #0284c7; color: #fff; padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; margin-right: 0.4rem; }
+    .badge.secondary { background: #1e3a5f; color: #38bdf8; }
+    .step-text { font-size: 0.9rem; color: #94a3b8; }
+    .progress-bar { width: 100%; height: 10px; background: #08111e; border-radius: 10px; overflow: hidden; margin-bottom: 1.5rem; border: 1px solid #1e3a5f; }
+    .progress-fill { height: 100%; width: 25%; background: linear-gradient(90deg, #38bdf8, #d4af37); transition: width 0.3s ease; }
+    .exercise-box { background: #08111e; padding: 1.8rem; border-radius: 12px; text-align: center; margin-bottom: 1.5rem; border: 1px solid #1e3a5f; }
+    .diff-tag { display: inline-block; background: rgba(212, 175, 55, 0.15); color: #d4af37; border: 1px solid #d4af37; font-size: 0.75rem; font-weight: 800; padding: 0.25rem 0.8rem; border-radius: 20px; margin-bottom: 0.8rem; text-transform: uppercase; }
+    .exercise-box h2 { font-size: 1.7rem; margin-bottom: 0.5rem; color: #38bdf8; }
+    .reps { font-size: 1.35rem; font-weight: 800; color: #d4af37; margin-bottom: 0.8rem; }
+    .tip { color: #cbd5e1; font-size: 0.95rem; }
+    .team-rule { margin-top: 1rem; padding: 0.8rem; background: rgba(2, 132, 199, 0.15); border-left: 4px solid #38bdf8; border-radius: 6px; font-size: 0.9rem; color: #e0f2fe; }
+    .workout-actions { display: flex; gap: 1rem; }
+    .workout-actions .btn-outline { width: 38%; }
+    .workout-actions .btn-primary { width: 62%; }
+    .finish-card { text-align: center; }
+    .finish-card p { color: #cbd5e1; margin-bottom: 1.5rem; }
+    .finish-buttons { display: flex; flex-direction: column; gap: 0.8rem; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">PitchLevel<span>Pro</span> ⚽</div>
+    <span class="subtitle">Kies je training of specifiek stuk</span>
+  </header>
+
+  <main class="container">
+    <section class="setup-card">
+      <h2>1. Stel je voetbaltraining samen</h2>
+      <div class="form-group">
+        <label>Welk materiaal heb je bij de hand?</label>
+        <div class="options-grid" id="equipmentOptions">
+          <button type="button" class="option-btn active" data-value="bal">⚽ Alleen een bal</button>
+          <button type="button" class="option-btn" data-value="pionnen">🔶 Bal + Pionnen</button>
+          <button type="button" class="option-btn" data-value="doel">🥅 Bal + Doel</button>
+          <button type="button" class="option-btn" data-value="muur">🧱 Bal + Muur</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Kies je startniveau:</label>
+        <div class="options-grid" id="levelOptions">
+          <button type="button" class="option-btn active" data-value="beginner">🟢 Amateur</button>
+          <button type="button" class="option-btn" data-value="gevorderd">🟡 Selectiespeler</button>
+          <button type="button" class="option-btn" data-value="pro">🔴 Profniveau</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Wat wil je oefenen? (Modus)</label>
+        <div class="options-grid" id="modeOptions">
+          <button type="button" class="option-btn active" data-value="random">🎲 Volledige Training</button>
+          <button type="button" class="option-btn" data-value="step1">🟢 Stap 1: Basis</button>
+          <button type="button" class="option-btn" data-value="step2">🟡 Stap 2: Techniek</button>
+          <button type="button" class="option-btn" data-value="step3">🟠 Stap 3: Wedstrijd</button>
+          <button type="button" class="option-btn" data-value="step4">🔴 Stap 4: Eindbaas</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Met wie train je?</label>
+        <div class="mode-row">
+          <button type="button" class="team-btn active" data-team="solo">👤 Alleen trainen</button>
+          <button type="button" class="team-btn" data-team="friends">👥 Met vrienden</button>
+        </div>
+        <div id="friendsCountBox" class="friends-box hidden">
+          <label for="friendsCount">Met hoeveel vrienden train je? (1 - 15)</label>
+          <input type="number" id="friendsCount" min="1" max="15" value="2">
+        </div>
+      </div>
+      <button id="startWorkoutBtn" class="btn-primary">Start de training! ⚽</button>
+    </section>
+
+    <section id="workoutSection" class="workout-card hidden">
+      <div class="workout-header">
+        <div>
+          <span id="groupBadge" class="badge">Solo</span>
+          <span id="equipmentBadge" class="badge secondary">Alleen een bal</span>
+        </div>
+        <span id="stepIndicator" class="step-text">Oefening 1 van 4</span>
+      </div>
+      <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+      <div class="exercise-box">
+        <span id="difficultyLabel" class="diff-tag">Stap 1 • Opwarmen</span>
+        <h2 id="exerciseName">Oefening</h2>
+        <p id="exerciseReps" class="reps">20 keer</p>
+        <p id="exerciseTip" class="tip">Tip verschijnt hier.</p>
+        <p id="teamRule" class="team-rule"></p>
+        <button id="rerollBtn" class="btn-reroll">🔄 Andere oefening voor deze stap</button>
+      </div>
+      <div class="workout-actions">
+        <button id="resetBtn" class="btn-outline">Instellingen</button>
+        <button id="nextExerciseBtn" class="btn-primary">Oefening voltooid ➔</button>
+      </div>
+    </section>
+
+    <section id="finishSection" class="finish-card hidden">
+      <h2>🏆 Training voltooid!</h2>
+      <p id="finishSummary"></p>
+      <div class="finish-buttons">
+        <button id="shuffleAgainBtn" class="btn-primary">Nog een ronde 🎲</button>
+        <button id="restartAllBtn" class="btn-outline">Terug naar instellingen</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const footballDB = {
+      bal: {
+        step1: [
+          { name: "Toe Taps (Bovenkant Bal)", baseReps: 30, unit: "seconden", tip: "Tik de bovenkant van de bal razendsnel om en om aan.", solo: "Kijk na elke 5 tikken omhoog.", group: "Wie haalt de meeste balcontacten in 30 seconden?" },
+          { name: "Binnenkant-Binnenkant Pendel", baseReps: 40, unit: "tikken", tip: "Tik de bal snel tussen je linker- en rechterbinnenkant heen en weer.", solo: "Blijf laag door je knieën.", group: "Doe dit synchroon naast elkaar zonder te botsen!" },
+          { name: "Zoolrollen Zijwaarts", baseReps: 20, unit: "keer", tip: "Rol de bal met je rechterzool opzij en stop hem met je linkerzool.", solo: "Houd je hoofd omhoog.", group: "Race over 10 meter zijwaarts rollend!" },
+          { name: "Bal Terughalen (Pull-Push)", baseReps: 24, unit: "keer", tip: "Rol de bal naar achter met je zool en tik hem direct weer vooruit met je wreef.", solo: "12 keer rechts, 12 keer links.", group: "Wie maakt als eerste 24 foutloze herhalingen?" },
+          { name: "Rondo op de Plaats (Passen & Bewegen)", baseReps: 30, unit: "seconden", tip: "Tik de bal over en weer met een vriend in een kleine rondo-driehoek.", solo: "Speel strak naar ingebeelde medespelers.", group: "Klassieke Rondo! Met 4 of meer spelers: de tikkers in het midden proberen de bal te veroveren." }
+        ],
+        step2: [
+          { name: "Hooghouden (Links & Rechts)", baseReps: 15, unit: "keer", tip: "Houd de bal onder heuphoogte met lichte backspin.", solo: "Laat de bal tussendoor niet stuiteren.", group: "Speel de bal na elke 3 keer hooghouden over naar een vriend!" },
+          { name: "Hooghouden met Bovenbeen", baseReps: 12, unit: "keer", tip: "Breng je knie horizontaal omhoog zodat de bal recht omhoog stuitert.", solo: "Wissel links en rechts om en om af.", group: "Houd samen de bal zo lang mogelijk in de lucht met alleen bovenbenen!" },
+          { name: "L-Turn Achter het Standbeen", baseReps: 16, unit: "keer", tip: "Rol de bal naar achter en tik hem achter je standbeen langs de andere kant op.", solo: "Oefen beide kanten evenveel.", group: "Speel na elke L-turn de bal direct in naar een teamgenoot." },
+          { name: "Cruijff Turn + Versnelling", baseReps: 12, unit: "herhalingen", tip: "Doe alsof je schiet, maar haal de bal met de binnenkant achter je standbeen door.", solo: "Zet na de draai meteen 3 snelle stappen.", group: "1-tegen-1: scoor door de bal na een Cruijff Turn over de achterlijn te dribbelen." }
+        ],
+        step3: [
+          { name: "Dubbele Schaar + Explosie", baseReps: 10, unit: "herhalingen", tip: "Maak twee snelle scharen om de bal en versnel explosief weg.", solo: "Zak laag door je heupen bij de schijnbeweging.", group: "1-tegen-1 duel: probeer je vriend te passeren in een vak van 5x5 meter." },
+          { name: "La Croqueta (Iniesta-beweging)", baseReps: 14, unit: "herhalingen", tip: "Tik de bal razendsnel van binnenkant links naar binnenkant rechts om een tegenstander te ontwijken.", solo: "Houd de bal kort bij je.", group: "Speel tegen elkaar: wie de bal afpakt is de volgende aanvaller." },
+          { name: "Maradona Roulette (360° Draai)", baseReps: 10, unit: "herhalingen", tip: "Zet één voet op de bal, draai om je as en neem de bal met je andere zool mee.", solo: "Draai zowel linksom als rechtsom.", group: "Passeer een vriend die passief verdedigt met een Roulette." }
+        ],
+        step4: [
+          { name: "Around the World", baseReps: 4, unit: "geslaagde trucs", tip: "Houd hoog, draai je voet volledig om de bal heen en houd verder hoog.", solo: "Start eventueel vanuit een stuit als het nog nieuw is.", group: "Wie hem als eerste haalt, mag een strafopdracht uitdelen!" },
+          { name: "Akka / Elastico (Ronaldinho)", baseReps: 8, unit: "herhalingen", tip: "Duw de bal met de buitenkant naar buiten en haal hem in één vloeiende beweging met de binnenkant terug.", solo: "Houd je enkel soepel.", group: "1-tegen-1 panna-toernooi: een panna telt voor 3 punten!" },
+          { name: "Rainbow Flick", baseReps: 5, unit: "geslaagde pogingen", tip: "Klem de bal tussen je enkels, rol hem langs je kuit omhoog en hak hem over je hoofd.", solo: "Vang de bal daarna op met je voet.", group: "Wie de bal na een Rainbow Flick zonder stuit opvangt, wint direct!" }
+        ]
+      },
+      pionnen: {
+        step1: [
+          { name: "Basis Slalom (Beide Voeten)", baseReps: 6, unit: "rondes", tip: "Zet 5 pionnen op 1,5 meter afstand en dribbel met korte tikjes.", solo: "Gebruik binnen- en buitenkant van beide voeten.", group: "Estafette: tik elkaar af zodra je terug bent bij de start!" },
+          { name: "Slalom Alleen Binnenkant", baseReps: 6, unit: "rondes", tip: "Stuur de bal uitsluitend met de binnenkant van links en rechts.", solo: "Raak geen enkele pion aan.", group: "Raak je een pion? Dan moet je een extra rondje!" },
+          { name: "Achtjes Dribbelen", baseReps: 8, unit: "achtjes", tip: "Zet 2 pionnen op 3 meter afstand en dribbel strakke achtjes.", solo: "Houd je bal dicht bij je voeten in de bochten.", group: "Wie maakt als eerste 8 strakke achtjes?" }
+        ],
+        step2: [
+          { name: "Slalom met Zwakke Been", baseReps: 6, unit: "rondes", tip: "Gebruik alléén je zwakke been om de bal door de pionnen te sturen.", solo: "Niet smokkelen met je sterke been!", group: "Race tegen elkaar met alleen het zwakke been!" },
+          { name: "Zijwaartse Zool-Slalom", baseReps: 5, unit: "rondes", tip: "Rol de bal zijwaarts met je zool om elke pion heen.", solo: "Blijf met je gezicht dezelfde kant op kijken.", group: "Estafette in teams van 2!" }
+        ],
+        step3: [
+          { name: "V-Turn & Kapbeweging", baseReps: 8, unit: "rondes", tip: "Dribbel naar de laatste pion, kap scherp terug en sprint terug.", solo: "Zak laag door je knieën bij het kappen.", group: "Zet twee banen naast elkaar en sprint 1-tegen-1!" },
+          { name: "Schijnbeweging bij Elke Pion", baseReps: 6, unit: "rondes", tip: "Maak voor elke pion een schaar of lichaamsbeweging en versnel langs de pion.", solo: "Maak de beweging overtuigend met je schouders.", group: "Een vriend wijst vlak voor een pion naar links of rechts!" }
+        ],
+        step4: [
+          { name: "Snelheidsslalom op Tijd", baseReps: 4, unit: "volle sprints", tip: "Op 100% snelheid heen en terug zonder controle te verliezen.", solo: "Probeer elke sprint je eigen record te verbreken.", group: "Knock-out toernooi: de traagste van de ronde valt af!" },
+          { name: "1-tegen-1 Eindzone", baseReps: 6, unit: "duels", tip: "Zet een vak van 8x6 meter uit met pionnen. Scoor door de bal over de lijn te stoppen.", solo: "Dribbel zo snel mogelijk door het vak.", group: "Winnaar blijft staan!" }
+        ]
+      },
+      doel: {
+        step1: [
+          { name: "Geplaatst Schieten (Binnenkant)", baseReps: 8, unit: "doelpunten", tip: "Mik strak in de benedenhoeken vanaf 11 meter.", solo: "Alleen doelpunten in de hoek tellen mee.", group: "Wissel na elke 3 schoten van keeper!" },
+          { name: "Strakke Wreeftrap Laag", baseReps: 8, unit: "schoten", tip: "Houd je enkel stijf en leun met je bovenlichaam over de bal.", solo: "Zorg dat de bal laag over de grond blijft.", group: "Keeper mag alleen lage ballen tegenhouden!" }
+        ],
+        step2: [
+          { name: "Aannemen, Draaien & Schieten", baseReps: 8, unit: "schoten", tip: "Speel de bal in, draai open met je eerste aanname en schiet binnen 2 seconden.", solo: "Gooi de bal op met stuit, neem aan en schiet.", group: "Een vriend speelt de bal hard in; jij draait weg en rondt af." },
+          { name: "1-Touch Afwerken uit Voorzet", baseReps: 8, unit: "pogingen", tip: "Loop schuin voor het doel en tik de bal in één keer binnen.", solo: "Rol de bal schuin vooruit en schiet.", group: "Een vriend geeft lage voorzetten vanaf de zijkant." }
+        ],
+        step3: [
+          { name: "Afwerken met Zwakke Been", baseReps: 6, unit: "doelpunten", tip: "Zet je standbeen goed naast de bal en leun licht voorover.", solo: "Alleen doelpunten met je zwakke been tellen!", group: "Dubbele punten voor doelpunten in de bovenhoek!" },
+          { name: "Vrije Trap over een Muurtje", baseReps: 8, unit: "vrije trappen", tip: "Gebruik de binnenkant van je voet om de bal te laten dalen.", solo: "Mik op de bovenhoeken.", group: "Wissel af met een echte muur en keeper!" }
+        ],
+        step4: [
+          { name: "Latje Trap!", baseReps: 5, unit: "pogingen p.p.", tip: "Mik vanaf de rand van het strafschopgebied precies op de deklat.", solo: "Probeer binnen 5 pogingen de lat te raken.", group: "Classic Latje Trap! Wie de lat raakt is veilig." },
+          { name: "Volleys uit de Lucht", baseReps: 6, unit: "volleys", tip: "Raak de bal vol op de wreef voordat hij het gras raakt.", solo: "Wip de bal zelf omhoog en schiet uit de lucht.", group: "Een vriend gooit de bal op maat aan voor een volley." }
+        ]
+      },
+      muur: {
+        step1: [
+          { name: "Strak Passen & Aannemen (2-Touch)", baseReps: 20, unit: "passes", tip: "Speel strak tegen de muur, neem aan met links en pass met rechts.", solo: "Houd de bal continu in beweging.", group: "Speel om de beurt tegen de muur: zorg voor een strakke pass!" },
+          { name: "Alleen Rechts / Alleen Links Passen", baseReps: 24, unit: "passes", tip: "12 strakke passes met rechts, daarna 12 met links.", solo: "Houd je standbeen naast de bal.", group: "Wie maakt als eerste 24 passes?" }
+        ],
+        step2: [
+          { name: "1-Touch Kaatsen", baseReps: 20, unit: "kaatsen", tip: "Speel de bal in één keer terug tegen de muur zonder aan te nemen.", solo: "Blijf op je voorvoeten veren.", group: "Muurtje-Ezel: wie mist krijgt een letter!" },
+          { name: "Passen met Zwakke Been (1-Touch)", baseReps: 15, unit: "kaatsen", tip: "Gebruik uitsluitend je zwakke been.", solo: "Concentreer je op een zuivere trap.", group: "Speel om en om met alleen het zwakke been!" }
+        ],
+        step3: [
+          { name: "Kijk over je Schouder & Draai Weg", baseReps: 12, unit: "herhalingen", tip: "Kijk over je schouder voordat de bal terugkomt, neem open aan en draai weg.", solo: "Wissel linksom en rechtsom af.", group: "Een vriend roept 'Links!' of 'Rechts!'" }
+        ],
+        step4: [
+          { name: "Hoge Bal Controleren (Doodleggen)", baseReps: 10, unit: "controles", tip: "Schiet de bal hoog tegen de muur en leg hem met één aanname dood.", solo: "De bal mag na aanname niet meer opstuiten.", group: "Wie legt hem het dichtst bij zijn voeten dood?" }
+        ]
+      }
+    };
+
+    let selectedEquipment = "bal", selectedLevel = "beginner", selectedMode = "random";
+    let isFriendsMode = false, totalPeople = 1, currentStep = 0, activeWorkout = [];
+
+    function setupSelector(containerId, callback) {
+      const buttons = document.querySelectorAll(`#${containerId} .option-btn`);
+      buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          buttons.forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          callback(btn.dataset.value);
+        });
+      });
+    }
+
+    setupSelector("equipmentOptions", val => selectedEquipment = val);
+    setupSelector("levelOptions", val => selectedLevel = val);
+    setupSelector("modeOptions", val => selectedMode = val);
+
+    const teamButtons = document.querySelectorAll(".team-btn");
+    const friendsCountBox = document.getElementById("friendsCountBox");
+
+    teamButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        teamButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        isFriendsMode = btn.dataset.team === "friends";
+        friendsCountBox.classList.toggle("hidden", !isFriendsMode);
+      });
+    });
+
+    function pickRandom(arr, excludeName = null) {
+      const filtered = excludeName ? arr.filter(item => item.name !== excludeName) : arr;
+      const pool = filtered.length > 0 ? filtered : arr;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function buildWorkout() {
+      const multiplier = selectedLevel === "beginner" ? 1 : selectedLevel === "gevorderd" ? 1.5 : 2;
+      const steps = ["step1", "step2", "step3", "step4"];
+      const stepLabels = ["Stap 1 • Opwarmen & Basis", "Stap 2 • Techniek & Tempo", "Stap 3 • Wedstrijdgericht", "Stap 4 • Eindbaas 🔥"];
+
+      if (selectedMode === "random") {
+        activeWorkout = steps.map((stepKey, index) => {
+          const chosen = pickRandom(footballDB[selectedEquipment][stepKey]);
+          return { ...chosen, stepKey, diff: stepLabels[index], reps: Math.round(chosen.baseReps * multiplier) };
+        });
+      } else {
+        const stepKey = selectedMode;
+        const label = stepLabels[steps.indexOf(stepKey)];
+        const sourceList = footballDB[selectedEquipment][stepKey];
+        activeWorkout = [];
+        for (let i = 0; i < 4; i++) {
+          const chosen = pickRandom(sourceList);
+          activeWorkout.push({ ...chosen, stepKey, diff: `${label} (Oefening ${i + 1})`, reps: Math.round(chosen.baseReps * multiplier) });
+        }
+      }
+    }
+
+    function startTraining() {
+      const friendsInput = parseInt(document.getElementById("friendsCount").value) || 1;
+      totalPeople = isFriendsMode ? friendsInput + 1 : 1;
+      currentStep = 0;
+      buildWorkout();
+
+      const equipNames = { bal: "Alleen een bal", pionnen: "Bal + Pionnen", doel: "Bal + Doel", muur: "Bal + Muur" };
+      document.getElementById("groupBadge").textContent = isFriendsMode ? `👥 Groep (${totalPeople} spelers)` : "👤 Solo speler";
+      document.getElementById("equipmentBadge").textContent = equipNames[selectedEquipment];
+
+      document.querySelector(".setup-card").classList.add("hidden");
+      document.getElementById("finishSection").classList.add("hidden");
+      document.getElementById("workoutSection").classList.remove("hidden");
+      renderExercise();
+    }
+
+    document.getElementById("startWorkoutBtn").addEventListener("click", startTraining);
+    document.getElementById("shuffleAgainBtn").addEventListener("click", startTraining);
+
+    document.getElementById("rerollBtn").addEventListener("click", () => {
+      const current = activeWorkout[currentStep];
+      const multiplier = selectedLevel === "beginner" ? 1 : selectedLevel === "gevorderd" ? 1.5 : 2;
+      const sourceKey = selectedMode === "random" ? current.stepKey : selectedMode;
+      const newChoice = pickRandom(footballDB[selectedEquipment][sourceKey], current.name);
+      activeWorkout[currentStep] = { ...newChoice, stepKey: sourceKey, diff: current.diff, reps: Math.round(newChoice.baseReps * multiplier) };
+      renderExercise();
+    });
+
+    function renderExercise() {
+      const ex = activeWorkout[currentStep];
+      const totalSteps = activeWorkout.length;
+      document.getElementById("stepIndicator").textContent = `Oefening ${currentStep + 1} van ${totalSteps}`;
+      document.getElementById("progressFill").style.width = `${((currentStep + 1) / totalSteps) * 100}%`;
+      document.getElementById("difficultyLabel").textContent = ex.diff;
+      document.getElementById("exerciseName").textContent = ex.name;
+      document.getElementById("exerciseReps").textContent = `${ex.reps} ${ex.unit}`;
+      document.getElementById("exerciseTip").textContent = ex.tip;
+
+      const teamRule = document.getElementById("teamRule");
+      teamRule.textContent = isFriendsMode ? `👥 Met ${totalPeople} spelers: ${ex.group}` : `🎯 Solo uitdaging: ${ex.solo}`;
+      document.getElementById("nextExerciseBtn").textContent = currentStep === totalSteps - 1 ? "Training afronden 🏆" : "Oefening voltooid ➔";
+    }
+
+    document.getElementById("nextExerciseBtn").addEventListener("click", () => {
+      if (currentStep < activeWorkout.length - 1) {
+        currentStep++;
+        renderExercise();
+      } else {
+        document.getElementById("workoutSection").classList.add("hidden");
+        document.getElementById("finishSection").classList.remove("hidden");
+        document.getElementById("finishSummary").textContent = isFriendsMode
+          ? `Top gedaan met z'n ${totalPeople}-en! Jullie hebben deze trainingssessie op ${selectedLevel}-niveau uitgespeeld.`
+          : `Lekker gewerkt! Je hebt deze trainingssessie op ${selectedLevel}-niveau zelfstandig afgerond.`;
+      }
+    });
+
+    function resetToSetup() {
+      document.getElementById("workoutSection").classList.add("hidden");
+      document.getElementById("finishSection").classList.add("hidden");
+      document.querySelector(".setup-card").classList.remove("hidden");
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", resetToSetup);
+    document.getElementById("restartAllBtn").addEventListener("click", resetToSetup);
+  </script>
+</body>
+</html>
